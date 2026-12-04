@@ -7,6 +7,11 @@ import { apiLimiter } from './middleware/rateLimit.js';
 import { originCheck } from './middleware/originCheck.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
+import { query } from './config/db.js';
+import { requireAuth, requireRole } from './middleware/auth.js';
+import { formLimiter } from './middleware/rateLimit.js';
+import { createContentRouter } from './routes/content.routes.js';
+import { createAdminRouter } from './routes/admin.routes.js';
 
 export const app = express();
 
@@ -22,7 +27,8 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 app.use('/api', apiLimiter, originCheck);
 app.use('/api/auth', authRoutes);
-// Next routers (programs, activities, announcements, contact, partnerships, statistics) mount here.
+app.use('/api/admin', createAdminRouter({ query, auth: [requireAuth, requireRole('content_manager', 'admin')], inboxAuth: requireRole('admin') }));
+app.use('/api', createContentRouter({ query, limiter: formLimiter }));
 
 app.use(notFound);
 app.use(errorHandler);
