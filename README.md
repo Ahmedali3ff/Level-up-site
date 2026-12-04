@@ -1,6 +1,18 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="Level Up" width="100%"/>
+</p>
+
 # Level Up Site
 
 The official codebase for the Level Up site.
+
+## Screenshots
+
+Captured from the frontend running locally (`cd frontend && npm run dev`), without the backend.
+
+![Home](docs/screenshot-home.png)
+
+![Activities](docs/screenshot-activities.png)
 
 ## Branching Strategy
 
