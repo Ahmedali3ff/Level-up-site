@@ -19,7 +19,7 @@ try {
        role = 'super_admin',
        status = 'active',
        password_hash = COALESCE(EXCLUDED.password_hash, admin_users.password_hash)`,
-    [email, fullName, passwordHash]
+    [fullName, email, passwordHash]
   );
   console.log(`Super Admin ready: ${email}${passwordHash ? ' (password set)' : ' (Google sign-in only)'}`);
 } catch (err) {

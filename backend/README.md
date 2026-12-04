@@ -83,3 +83,11 @@ backend/
     utils/                 token helpers
     app.js, server.js
 ```
+
+## Content API
+
+Public (no login, published content only): `GET /api/programs`, `/activities`, `/announcements`, `/opportunities`, `/statistics`, `/social-links`, `GET /api/content?lang=en|ar` (site text overrides), `POST /api/contact`, `POST /api/partnerships`.
+
+Admin (login required, `content_manager` and above): `GET/POST /api/admin/<resource>`, `PUT/DELETE /api/admin/<resource>/:id` for programs, activities, announcements, opportunities, statistics, social-links; `GET/PUT/DELETE /api/admin/content` for site text. Inbox (`admin` role and above): `/api/admin/messages`, `/api/admin/partnerships`.
+
+Run the tests with `npm test`.

@@ -17,3 +17,11 @@ export const loginLimiter = rateLimit({
   skipSuccessfulRequests: true,
   message: { error: 'Too many login attempts, please try again in 15 minutes' },
 });
+
+// Public forms: a few submissions per hour per IP.
+export const formLimiter = rateLimit({
+  ...base,
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  message: { error: 'Too many submissions, please try again later' },
+});

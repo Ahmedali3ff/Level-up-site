@@ -69,6 +69,8 @@ export default {
     title: 'NEXT by LevelUp',
     slogan: 'Learn. Build. Compete. Lead.',
     intro: 'NEXT has its own identity while remaining part of the LevelUp family.',
+    programsTitle: 'Programs',
+    opportunitiesTitle: 'Open opportunities',
     sections: ['About NEXT', 'Our Vision', 'Our Approach', 'Programs', 'Competitions', 'Challenges', 'Projects', 'Hackathons', 'Workshops', 'Team Experiences', 'Showcases'],
   },
   impact: {

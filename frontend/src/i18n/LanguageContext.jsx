@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import en from './en.js';
 import ar from './ar.js';
+import { api } from '../lib/api.js';
 
 const dictionaries = { en, ar };
 const LanguageContext = createContext(null);
@@ -29,10 +30,20 @@ export function LanguageProvider({ children }) {
     }
   }, [lang]);
 
+  // Text edited in the admin dashboard overrides the built-in text. No backend means no overrides.
+  const [overrides, setOverrides] = useState({});
+  useEffect(() => {
+    let alive = true;
+    setOverrides({});
+    api(`/content?lang=${lang}`).then((data) => alive && data && typeof data === 'object' && setOverrides(data)).catch(() => {});
+    return () => { alive = false; };
+  }, [lang]);
+
   const t = useCallback((key) => {
+    if (typeof overrides[key] === 'string') return overrides[key];
     const value = key.split('.').reduce((obj, part) => obj?.[part], dictionaries[lang]);
     return value ?? key;
-  }, [lang]);
+  }, [lang, overrides]);
 
   const value = useMemo(() => ({ lang, setLang, t }), [lang, t]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
