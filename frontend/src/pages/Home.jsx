@@ -7,6 +7,8 @@ export default function Home() {
   const { t, lang } = useLanguage();
   const categories = t('categories');
   const announcements = useApiList('/announcements');
+  const programs = useApiList('/programs');
+  const stats = useApiList('/statistics');
   const pick = (row, field) => (lang === 'ar' ? row[`${field}_ar`] || row[field] : row[field]);
 
   return (
@@ -36,7 +38,17 @@ export default function Home() {
       </Section>
 
       <Section title={t('home.featured')} className='border-t border-border'>
-        <EmptyState>{t('home.featuredEmpty')}</EmptyState>
+        {programs.length ? (
+          <CardGrid>
+            {programs.slice(0, 4).map((p) => (
+              <Card key={p.id} title={pick(p, 'title')}>
+                {pick(p, 'short_description') || pick(p, 'full_description') || t('common.placeholder')}
+              </Card>
+            ))}
+          </CardGrid>
+        ) : (
+          <EmptyState>{t('home.featuredEmpty')}</EmptyState>
+        )}
       </Section>
 
       <Section className='border-t border-border bg-surface'>
@@ -61,7 +73,18 @@ export default function Home() {
       </Section>
 
       <Section title={t('home.impact')} className='border-t border-border'>
-        <EmptyState>{t('home.impactEmpty')}</EmptyState>
+        {stats.length ? (
+          <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+            {stats.slice(0, 4).map((s) => (
+              <div key={s.id} className='rounded-xl border border-border bg-surface p-5'>
+                <p className='text-3xl font-semibold tracking-tight'>{s.value}</p>
+                <p className='mt-1 text-sm text-muted'>{pick(s, 'name')}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState>{t('home.impactEmpty')}</EmptyState>
+        )}
         <Link to='/impact' className={textLinkClass}>{t('common.learnMore')} <Arrow /></Link>
       </Section>
 
