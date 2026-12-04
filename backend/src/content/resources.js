@@ -86,6 +86,8 @@ export const resources = {
       status: z.enum(['draft', 'published']),
     },
     required: ['title'],
+    // NOT NULL DEFAULT now(): a null from the form must not override the default.
+    defaultsOnNull: ['publication_date'],
   },
   opportunities: {
     table: 'opportunities',

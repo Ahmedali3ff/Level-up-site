@@ -145,3 +145,22 @@ test('inbox updates', async () => {
   assert.equal((await t.call('/admin/partnerships/1', { method: 'PUT', body: {} })).status, 400);
   t.close();
 });
+
+test('creating an announcement without a date omits publication_date so the column default wins', async () => {
+  const t = setup({ reply: () => ({ rows: [{ id: 7, title: 'Hello' }] }) });
+  const r = await t.call('/admin/announcements', { method: 'POST', body: { title: 'Hello', publication_date: null, status: 'published' } });
+  assert.equal(r.status, 201);
+  const insert = t.calls.at(-1);
+  assert.ok(!insert.sql.includes('publication_date'), insert.sql);
+  assert.deepEqual(insert.params, ['Hello', 'published']);
+  t.close();
+});
+
+test('an explicit publication date is still written', async () => {
+  const t = setup({ reply: () => ({ rows: [{ id: 8 }] }) });
+  await t.call('/admin/announcements', { method: 'POST', body: { title: 'Dated', publication_date: '2026-05-01T10:00:00Z' } });
+  const insert = t.calls.at(-1);
+  assert.ok(insert.sql.includes('publication_date'), insert.sql);
+  assert.equal(insert.params.at(-1), '2026-05-01T10:00:00Z');
+  t.close();
+});

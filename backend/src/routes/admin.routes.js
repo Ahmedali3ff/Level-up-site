@@ -4,6 +4,9 @@ import { resources, validateCreate, validateUpdate, issuesToMessage } from '../c
 
 const idParam = z.coerce.number().int().positive();
 
+// Columns declared NOT NULL DEFAULT ... must be omitted when the client sends null, so the default wins.
+const isDefaultNull = (def, key, value) => value === null && (def.defaultsOnNull ?? []).includes(key);
+
 // Admin editing API. `auth` is the middleware list that authenticates and authorises the caller
 // (requireAuth + requireRole in the real app). Content managers edit content; inbox needs admin.
 export function createAdminRouter({ query, auth, inboxAuth = auth }) {
@@ -26,7 +29,7 @@ export function createAdminRouter({ query, auth, inboxAuth = auth }) {
     router.post(base, async (req, res, next) => {
       const parsed = validateCreate(def, req.body);
       if (!parsed.success) return res.status(400).json({ error: issuesToMessage(parsed.error) });
-      const keys = Object.keys(parsed.data).filter((k) => parsed.data[k] !== undefined && cols.includes(k));
+      const keys = Object.keys(parsed.data).filter((k) => parsed.data[k] !== undefined && cols.includes(k) && !isDefaultNull(def, k, parsed.data[k]));
       try {
         const { rows } = await query(
           `INSERT INTO ${def.table} (${keys.join(', ')}) VALUES (${keys.map((_, i) => `$${i + 1}`).join(', ')}) RETURNING *`,
@@ -45,7 +48,7 @@ export function createAdminRouter({ query, auth, inboxAuth = auth }) {
       if (!id.success) return res.status(400).json({ error: 'Invalid id' });
       const parsed = validateUpdate(def, req.body);
       if (!parsed.success) return res.status(400).json({ error: issuesToMessage(parsed.error) });
-      const keys = Object.keys(parsed.data).filter((k) => parsed.data[k] !== undefined && cols.includes(k));
+      const keys = Object.keys(parsed.data).filter((k) => parsed.data[k] !== undefined && cols.includes(k) && !isDefaultNull(def, k, parsed.data[k]));
       try {
         const { rows } = await query(
           `UPDATE ${def.table} SET ${keys.map((k, i) => `${k} = $${i + 1}`).join(', ')} WHERE id = $${keys.length + 1} RETURNING *`,
